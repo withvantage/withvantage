@@ -1,0 +1,54 @@
+---
+import '@/styles/tokens.css';
+import {ClientRouter} from 'astro:transitions';
+
+interface Props {
+  title?: string;
+  description?: string;
+  ogImage?: string;
+  ogImageAlt?: string;
+  ogTitle?: string;
+  ogDescription?: string;
+  twitterTitle?: string;
+  twitterDescription?: string;
+  canonical?: string;
+}
+const {title = 'Vantage Studio', description = '', canonical, ogImage, ogImageAlt, ogTitle, ogDescription, twitterTitle, twitterDescription} = Astro.props;
+const canonicalUrl = canonical ?? (Astro.site ? new URL(Astro.url.pathname, Astro.site).toString() : undefined);
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <ClientRouter />
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    {description && <meta name="description" content={description} />}
+    {canonicalUrl && <link rel="canonical" href={canonicalUrl} />}
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={ogTitle || title} />
+    {(ogDescription || description) && <meta property="og:description" content={ogDescription || description} />}
+    {ogImage && <meta property="og:image" content={ogImage} />}
+    {ogImage && <meta property="og:image:alt" content={ogImageAlt || ogTitle || title} />}
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={twitterTitle || title} />
+    {(twitterDescription || description) && <meta name="twitter:description" content={twitterDescription || description} />}
+    {ogImage && <meta name="twitter:image" content={ogImage} />}
+    {ogImage && <meta name="twitter:image:alt" content={ogImageAlt || twitterTitle || title} />}
+    <link rel="icon" href="/webflow/images/favicon.png" type="image/png" />
+    <link rel="apple-touch-icon" href="/webflow/images/webclip-180.png" />
+    <link rel="preload" href="/webflow/fonts/AtHaussTRIAL-Regular.otf" as="font" type="font/otf" crossorigin />
+    <link rel="stylesheet" href="/webflow/css/normalize.css" />
+    <link rel="stylesheet" href="/webflow/css/webflow.css" />
+    <link rel="stylesheet" href="/webflow/css/vantage-d27f00.webflow.css" />
+    <style is:inline>
+      .text-style-tagline { font-weight: 400; }
+    </style>
+  </head>
+  <body>
+    <slot />
+    <script>
+      import '@/scripts/site-interactions';
+    </script>
+  </body>
+</html>

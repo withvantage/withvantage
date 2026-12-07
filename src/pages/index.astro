@@ -1,0 +1,32 @@
+---
+import SiteLayout from '@/components/layout/SiteLayout.astro';
+import TrustedTeams from '@/components/sections/TrustedTeams.astro';
+import PricingPackages from '@/components/sections/PricingPackages.astro';
+import {getSourcePage} from '@/utils/source-pages';
+import {fetchSanity, homePageQuery} from '@/lib/sanity/queries';
+import {renderHomePage} from '@/utils/home-page-template';
+import {sanitySocialImage} from '@/lib/sanity/image';
+import type {HomePageContent} from '@/types/content';
+import {trustedTeamsMarker} from '@/utils/trusted-teams-slot';
+import {pricingPackagesMarker} from '@/utils/pricing-packages-slot';
+const page = await getSourcePage('index');
+const home = await fetchSanity<HomePageContent | null>(homePageQuery());
+const html = home ? renderHomePage(page.html, home) : page.html;
+const title = home?.seo?.title ?? home?.title ?? page.title;
+const description = home?.seo?.description ?? page.description;
+const ogImage = sanitySocialImage(home?.seo?.image) ?? page.ogImage;
+const canonical = home?.seo?.canonicalUrl;
+const [htmlBeforeTrustedTeams, htmlAfterTrustedTeams] = html.split(trustedTeamsMarker);
+const [htmlBeforePricing, htmlAfterPricing] = htmlAfterTrustedTeams?.split(pricingPackagesMarker) ?? [];
+---
+<SiteLayout title={title} description={description} canonical={canonical} ogTitle={title} ogDescription={description} ogImage={ogImage} ogImageAlt={home?.seo?.image?.alt || title} twitterTitle={title} twitterDescription={description}>
+  {home && htmlAfterTrustedTeams !== undefined && htmlAfterPricing !== undefined ? (
+    <>
+      <Fragment set:html={htmlBeforeTrustedTeams} />
+      <TrustedTeams heading={home.trustedHeading} logos={home.trustedLogos} />
+      <Fragment set:html={htmlBeforePricing} />
+      <PricingPackages packages={home.packages} />
+      <Fragment set:html={htmlAfterPricing} />
+    </>
+  ) : <Fragment set:html={html} />}
+</SiteLayout>

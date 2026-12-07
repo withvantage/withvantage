@@ -1,0 +1,15 @@
+---
+import SiteLayout from '@/components/layout/SiteLayout.astro';
+import {getSourcePage} from '@/utils/source-pages';
+import {fetchSanity, staticPageMetadataQuery} from '@/lib/sanity/queries';
+import {sanitySocialImage} from '@/lib/sanity/image';
+import type {SitePageMetadata} from '@/types/content';
+const page = await getSourcePage('404');
+const metadata = await fetchSanity<SitePageMetadata | null>(staticPageMetadataQuery(), {pageKey: '404'});
+const title = metadata?.seo?.title || page.title;
+const description = metadata?.seo?.description || page.description;
+const socialImage = sanitySocialImage(metadata?.seo?.image) || page.ogImage;
+---
+<SiteLayout title={title} description={description} canonical={metadata?.seo?.canonicalUrl} ogTitle={title} ogDescription={description} ogImage={socialImage} ogImageAlt={metadata?.seo?.image?.alt || title} twitterTitle={title} twitterDescription={description}>
+  <Fragment set:html={page.html} />
+</SiteLayout>

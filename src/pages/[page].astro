@@ -1,0 +1,141 @@
+---
+import SiteLayout from '@/components/layout/SiteLayout.astro';
+import TrustedTeams from '@/components/sections/TrustedTeams.astro';
+import PricingPackages from '@/components/sections/PricingPackages.astro';
+import '@/styles/industries.css';
+import '@/styles/insights.css';
+import {getSourcePage, listStaticSourcePages} from '@/utils/source-pages';
+import {aboutPageQuery, fetchSanity, homePageQuery, industriesPageQuery, insightCategoriesQuery, insightsIndexQuery, listByType, pricingPageQuery, projectsIndexQuery, servicesPageQuery, solutionsPageQuery, staticPageMetadataQuery} from '@/lib/sanity/queries';
+import {sanitySocialImage} from '@/lib/sanity/image';
+import {type AboutPageContent, type CmsPage, type HomePageContent, type HomeProject, type IndustriesPageContent, type InsightCategoryItem, type InsightIndexItem, type PricingPageContent, type ProjectCaseStudy, type ServicesPageContent, type SolutionsPageContent, type SitePageMetadata} from '@/types/content';
+import {renderAboutPage} from '@/utils/about-page-template';
+import {renderServicesPage} from '@/utils/services-page-template';
+import {renderIndustriesPage} from '@/utils/industries-page-template';
+import {renderSolutionsPage} from '@/utils/solutions-page-template';
+import {renderPricingPage} from '@/utils/pricing-page-template';
+import {renderInsightsIndex} from '@/utils/insights-index-template';
+import {renderProjectsIndex} from '@/utils/projects-page-template';
+import {replaceTrustedTeamsSectionWithSlot, trustedTeamsMarker} from '@/utils/trusted-teams-slot';
+import {pricingPackagesMarker, replacePricingGridWithSlot} from '@/utils/pricing-packages-slot';
+
+export async function getStaticPaths() {
+  const excluded = new Set(['blog-post', 'case-study', 'detail_industries', 'detail_insights', 'detail_insights-category', 'detail_services', 'detail_solutions', 'index', 'industry', 'service', '404']);
+  return (await listStaticSourcePages())
+    .filter((page) => !excluded.has(page))
+    .map((page) => ({params: {page}, props: {sourcePage: page}}));
+}
+
+const {sourcePage} = Astro.props;
+const page = await getSourcePage(sourcePage);
+let title = page.title;
+let description = page.description;
+let socialImage = page.ogImage;
+let canonical: string | undefined;
+let trustedTeams: HomePageContent | null = null;
+const staticMetadata = await fetchSanity<SitePageMetadata | null>(staticPageMetadataQuery(), {pageKey: sourcePage});
+if (staticMetadata) {
+  title = staticMetadata.seo?.title || title;
+  description = staticMetadata.seo?.description || description;
+  socialImage = sanitySocialImage(staticMetadata.seo?.image) || socialImage;
+  canonical = staticMetadata.seo?.canonicalUrl;
+}
+if (sourcePage === 'about') {
+  const about = await fetchSanity<AboutPageContent | null>(aboutPageQuery());
+  if (about) {
+    page.html = renderAboutPage(page.html, about);
+    title = about.seo?.title || page.title;
+    description = about.seo?.description || page.description;
+    socialImage = sanitySocialImage(about.seo?.image || about.heroBackground) || socialImage;
+    canonical = about.seo?.canonicalUrl;
+  }
+}
+if (sourcePage === 'pricing') {
+  const [homeContent, pricingContent] = await Promise.all([
+    fetchSanity<HomePageContent | null>(homePageQuery()),
+    fetchSanity<PricingPageContent | null>(pricingPageQuery()),
+  ]);
+  trustedTeams = homeContent;
+  if (pricingContent) {
+    page.html = renderPricingPage(page.html, pricingContent);
+    title = pricingContent.seo?.title || title;
+    description = pricingContent.seo?.description || description;
+    socialImage = sanitySocialImage(pricingContent.seo?.image) || socialImage;
+    canonical = pricingContent.seo?.canonicalUrl || canonical;
+  }
+  if (trustedTeams?.trustedLogos?.length) page.html = replaceTrustedTeamsSectionWithSlot(page.html);
+  if (trustedTeams?.packages?.length) page.html = replacePricingGridWithSlot(page.html, '.section_pricing_pricing .home_pricing_grid-list');
+}
+if (sourcePage === 'insights') {
+  const [articles, categories] = await Promise.all([
+    fetchSanity<InsightIndexItem[]>(insightsIndexQuery()),
+    fetchSanity<InsightCategoryItem[]>(insightCategoriesQuery()),
+  ]);
+  page.html = renderInsightsIndex(page.html, articles, categories);
+}
+if (sourcePage === 'projects') {
+  const projects = await fetchSanity<ProjectCaseStudy[]>(projectsIndexQuery());
+  page.html = renderProjectsIndex(page.html, projects as HomeProject[]);
+}
+if (sourcePage === 'services') {
+  const [servicesPage, services] = await Promise.all([
+    fetchSanity<ServicesPageContent | null>(servicesPageQuery()),
+    fetchSanity<CmsPage[]>(listByType(), {type: 'service'}),
+  ]);
+  if (servicesPage) {
+    page.html = renderServicesPage(page.html, servicesPage, services);
+    title = servicesPage.seo?.title || page.title;
+    description = servicesPage.seo?.description || page.description;
+    socialImage = sanitySocialImage(servicesPage.seo?.image) || socialImage;
+    canonical = servicesPage.seo?.canonicalUrl;
+  }
+}
+if (sourcePage === 'industries') {
+  const [industriesPage, allIndustries] = await Promise.all([
+    fetchSanity<IndustriesPageContent | null>(industriesPageQuery()),
+    fetchSanity<CmsPage[]>(listByType(), {type: 'industry'}),
+  ]);
+  const selectedIndustries = industriesPage?.industries ?? [];
+  const selectedIndustryIds = new Set(selectedIndustries.map((industry) => industry._id));
+  // Keep the editorial order for explicitly selected industries, while always
+  // appending newly published industry documents so adding an Industry is enough
+  // to make its card and route appear after the next build.
+  const industries = [
+    ...selectedIndustries,
+    ...allIndustries.filter((industry) => !selectedIndustryIds.has(industry._id)),
+  ];
+  page.html = renderIndustriesPage(page.html, industriesPage, industries);
+  if (industriesPage) {
+    title = industriesPage.seo?.title || page.title;
+    description = industriesPage.seo?.description || page.description;
+    socialImage = sanitySocialImage(industriesPage.seo?.image) || socialImage;
+    canonical = industriesPage.seo?.canonicalUrl;
+  }
+}
+if (sourcePage === 'solutions') {
+  const [solutionsPage, allSolutions] = await Promise.all([
+    fetchSanity<SolutionsPageContent | null>(solutionsPageQuery()),
+    fetchSanity<CmsPage[]>(listByType(), {type: 'solution'}),
+  ]);
+  const selected = solutionsPage?.solutions ?? [];
+  const selectedIds = new Set(selected.map((solution) => solution._id));
+  const solutions = [...selected, ...allSolutions.filter((solution) => !selectedIds.has(solution._id))];
+  page.html = renderSolutionsPage(page.html, solutionsPage, solutions);
+  if (solutionsPage) {
+    title = solutionsPage.seo?.title || page.title;
+    description = solutionsPage.seo?.description || page.description;
+    socialImage = sanitySocialImage(solutionsPage.seo?.image) || socialImage;
+    canonical = solutionsPage.seo?.canonicalUrl;
+  }
+}
+---
+<SiteLayout title={title} description={description} canonical={canonical} ogTitle={title} ogDescription={description} ogImage={socialImage} ogImageAlt={title} twitterTitle={title} twitterDescription={description}>
+  {page.html.split(/(<!--trusted-teams-slot-->|<!--pricing-packages-slot-->)/g).map((part) => {
+    if (part === trustedTeamsMarker && trustedTeams) {
+      return <TrustedTeams heading={trustedTeams.trustedHeading} logos={trustedTeams.trustedLogos} />;
+    }
+    if (part === pricingPackagesMarker && trustedTeams) {
+      return <PricingPackages packages={trustedTeams.packages} />;
+    }
+    return <Fragment set:html={part} />;
+  })}
+</SiteLayout>

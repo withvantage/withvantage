@@ -1,0 +1,20 @@
+# Keep credentials and machine-local state out of Vercel uploads.
+.env
+.env.*
+!.env.example
+.vercel
+.astro
+.sanity
+.migration
+node_modules
+
+# Vercel builds Astro remotely from source; these are generated or migration-only.
+dist
+sanity/dist
+tci-code-export/css
+tci-code-export/fonts
+tci-code-export/images
+tci-code-export/js
+tci-code-export/videos
+cms-csv
+docs

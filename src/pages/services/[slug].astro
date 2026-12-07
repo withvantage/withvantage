@@ -1,0 +1,14 @@
+---
+import CmsDetail from '@/components/sections/CmsDetail.astro';
+import {bySlug, listByType, fetchSanity} from '@/lib/sanity/queries';
+import type {CmsPage} from '@/types/content';
+
+export async function getStaticPaths() {
+  const pages = await fetchSanity<CmsPage[]>(listByType(), {type: 'service'});
+  return pages.map((page) => ({params: {slug: page.slug}, props: {page}}));
+}
+
+const {slug} = Astro.params;
+const page = Astro.props.page ?? await fetchSanity<CmsPage>(bySlug(), {type: 'service', slug});
+---
+{page ? <CmsDetail page={page} kind="service" /> : <section><h1>Service not found</h1></section>}

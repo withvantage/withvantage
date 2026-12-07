@@ -1,0 +1,96 @@
+---
+import SiteLayout from '@/components/layout/SiteLayout.astro';
+import SiteChrome from '@/components/layout/SiteChrome.astro';
+import {PortableText} from 'astro-portabletext';
+import type {CmsPage} from '@/types/content';
+import {originalField} from '@/types/content';
+import {sanityImage, sanitySocialImage} from '@/lib/sanity/image';
+import {renderCmsSourceTemplate} from '@/utils/cms-source-template';
+import {fetchSanity, latestInsightsQuery} from '@/lib/sanity/queries';
+
+interface Props {
+  page: CmsPage & {category?: {title: string; slug: string}; mainImage?: any; images?: {fieldName: string; sourceUrl?: string; image?: any}[]};
+  kind: string;
+}
+const {page, kind} = Astro.props;
+const title = page.seo?.title || page.title;
+const description = page.seo?.description || page.summary || page.heroSubheading || '';
+const heroImage = page.mainImage || page.thumbnail || page.images?.[0]?.image;
+const image = sanityImage(heroImage, 1800);
+const socialImage = sanitySocialImage(page.seo?.image)
+  || sanitySocialImage(heroImage)
+  || sanitySocialImage(page.heroImageListLeft?.[0]?.image)
+  || sanitySocialImage(page.relatedInsights?.[0]?.mainImage)
+  || sanitySocialImage(page.relatedInsights?.[0]?.thumbnail);
+const paragraphs = page.body ?? [];
+const sectionTitle = (section: {heading?: string}, index: number) => section.heading || `${kind} section ${index + 1}`;
+const latestInsights = kind === 'insight'
+  ? (await fetchSanity<CmsPage[]>(latestInsightsQuery()))
+      .sort(() => Math.random() - 0.5)
+      .slice(0, 3)
+  : [];
+const sourceTemplate = ['industry', 'service', 'solution', 'insight'].includes(kind)
+  ? await renderCmsSourceTemplate(kind as 'industry' | 'service' | 'solution' | 'insight', page, latestInsights)
+  : undefined;
+const relatedInsights = page.relatedInsights ?? [];
+---
+<SiteLayout title={title} description={description} canonical={page.seo?.canonicalUrl} ogTitle={title} ogDescription={description} ogImage={socialImage} ogImageAlt={page.seo?.image?.alt || page.title} twitterTitle={title} twitterDescription={description}>
+  {sourceTemplate ? <Fragment set:html={sourceTemplate.html} /> : <>
+    <SiteChrome part="navigation" />
+    <main class="cms-detail">
+    <header class="cms-detail__hero">
+      {page.heroHeading && <p class="cms-detail__eyebrow">{page.title}</p>}
+      <h1>{page.heroHeading || page.title}</h1>
+      {(page.heroSubheading || page.summary) && <p class="cms-detail__intro">{page.heroSubheading || page.summary}</p>}
+      {image && <img class="cms-detail__hero-image" src={image} alt={originalField(page, 'Image Alt Text') || page.title} fetchpriority="high" />}
+    </header>
+
+    {paragraphs.length > 0 && <article class="cms-detail__body">
+      <PortableText value={paragraphs} />
+    </article>}
+
+    {(page.sections ?? []).map((section, index) => <section class="cms-detail__section">
+      <h2>{sectionTitle(section, index)}</h2>
+      {section.body && <p>{section.body}</p>}
+      {section.items?.length ? <ul>{section.items.map((item) => <li>{item}</li>)}</ul> : null}
+      {section.cards?.length ? <div class="cms-detail__cards">{section.cards.map((card) => <article class="cms-detail__card">
+        {card.title && <h3>{card.title}</h3>}{card.body && <p>{card.body}</p>}
+      </article>)}</div> : null}
+    </section>)}
+
+    {page.faqs?.length ? <section class="cms-detail__section cms-detail__faqs">
+      <h2>Frequently asked questions</h2>
+      {page.faqs.map((faq) => <details><summary>{faq.question}</summary><p>{faq.answer}</p></details>)}
+    </section> : null}
+    {kind === 'insight category' && <section class="cms-detail__section cms-detail__category-posts">
+      <h2>Insights</h2>
+      {relatedInsights.length ? <div class="cms-detail__cards">{relatedInsights.map((insight) => {
+        const cardImage = sanityImage((insight.mainImage || insight.thumbnail) as any, 720);
+        return <article class="cms-detail__card">
+          {cardImage && <img src={cardImage} alt={insight.title} loading="lazy" />}
+          <h3><a href={`/insights/${insight.slug}/`}>{insight.title}</a></h3>
+          {insight.summary && <p>{insight.summary}</p>}
+        </article>;
+      })}</div> : <p>No published insights yet.</p>}
+    </section>}
+    </main>
+    <SiteChrome part="footer" />
+  </>}
+</SiteLayout>
+
+<style>
+  .cms-detail { color: var(--vantage-copy); margin: 0 auto; max-width: 1280px; padding: clamp(5rem, 10vw, 10rem) clamp(1.25rem, 5vw, 5rem); }
+  .cms-detail__hero { max-width: 920px; margin: 0 auto 6rem; }
+  .cms-detail__hero h1 { color: var(--vantage-ink); font: 300 clamp(2.75rem, 7vw, 6rem)/1.02 var(--vantage-heading-font); letter-spacing: -.045em; }
+  .cms-detail__eyebrow { color: var(--vantage-muted); font: 500 .75rem/1.2 var(--vantage-body-font); letter-spacing: .12em; text-transform: uppercase; }
+  .cms-detail__intro { font: 400 clamp(1.05rem, 2vw, 1.4rem)/1.55 var(--vantage-body-font); max-width: 720px; }
+  .cms-detail__hero-image { width: 100%; max-height: 640px; margin-top: 2rem; object-fit: cover; }
+  .cms-detail__body, .cms-detail__section { max-width: 880px; margin: 0 auto 5rem; font: 400 1rem/1.75 var(--vantage-body-font); }
+  .cms-detail__body h2, .cms-detail__body h3, .cms-detail__section h2 { color: var(--vantage-ink); font: 300 clamp(1.75rem, 4vw, 3rem)/1.15 var(--vantage-heading-font); }
+  .cms-detail__cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem; margin-top: 2rem; }
+  .cms-detail__card { background: var(--vantage-surface); border: 1px solid var(--vantage-border); padding: 1.5rem; }
+  .cms-detail__card h3 { color: var(--vantage-ink); font: 400 1.25rem/1.3 var(--vantage-heading-font); }
+  .cms-detail__faqs details { border-bottom: 1px solid var(--vantage-border); padding: 1rem 0; }
+  .cms-detail__faqs summary { color: var(--vantage-ink); cursor: pointer; font-weight: 600; }
+  @media (max-width: 600px) { .cms-detail__hero { margin-bottom: 4rem; } .cms-detail__body, .cms-detail__section { margin-bottom: 3rem; } }
+</style>

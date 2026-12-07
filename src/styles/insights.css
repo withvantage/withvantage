@@ -1,0 +1,5 @@
+.section_blog_list-header-2 [data-insight-card][hidden],
+.section_blog_list-header-2 .blog_list-header_featured-list-wrapper[hidden],
+.section_blog_list-header-2 .blog_list-header_list-wrapper[hidden] {
+  display: none !important;
+}

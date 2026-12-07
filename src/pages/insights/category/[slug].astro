@@ -1,0 +1,14 @@
+---
+import CmsDetail from '@/components/sections/CmsDetail.astro';
+import {bySlug, categoriesWithInsights, fetchSanity} from '@/lib/sanity/queries';
+import type {CmsPage} from '@/types/content';
+
+export async function getStaticPaths() {
+  const pages = await fetchSanity<CmsPage[]>(categoriesWithInsights());
+  return pages.map((page) => ({params: {slug: page.slug}, props: {page}}));
+}
+
+const {slug} = Astro.params;
+const page = Astro.props.page ?? await fetchSanity<CmsPage>(bySlug(), {type: 'insightCategory', slug});
+---
+{page ? <CmsDetail page={page} kind="insight category" /> : <section><h1>Category not found</h1></section>}

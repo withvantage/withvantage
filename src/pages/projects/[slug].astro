@@ -1,0 +1,24 @@
+---
+import SiteLayout from '@/components/layout/SiteLayout.astro';
+import {fetchSanity, projectBySlugQuery, allProjectsQuery} from '@/lib/sanity/queries';
+import {sanitySocialImage} from '@/lib/sanity/image';
+import {getSourcePage} from '@/utils/source-pages';
+import {renderProjectCaseStudy} from '@/utils/project-case-study-template';
+import type {ProjectCaseStudy} from '@/types/content';
+
+export async function getStaticPaths() {
+  const projects = await fetchSanity<ProjectCaseStudy[]>(allProjectsQuery());
+  return projects.map((project) => ({params: {slug: project.slug}, props: {project}}));
+}
+
+const {slug} = Astro.params;
+const project = Astro.props.project ?? await fetchSanity<ProjectCaseStudy | null>(projectBySlugQuery(), {slug});
+const source = await getSourcePage('case-study');
+const title = project?.seo?.title || project?.heroHeading || project?.title || source.title;
+const description = project?.seo?.description || project?.heroSubheading || project?.summary || source.description;
+const ogImage = sanitySocialImage(project?.seo?.image) || sanitySocialImage(project?.heroImage) || source.ogImage;
+const html = project ? renderProjectCaseStudy(source.html, project) : '';
+---
+<SiteLayout title={title} description={description} canonical={project?.seo?.canonicalUrl} ogTitle={title} ogDescription={description} ogImage={ogImage} ogImageAlt={project?.seo?.image?.alt || project?.heroImage?.alt || title} twitterTitle={title} twitterDescription={description}>
+  {project ? <Fragment set:html={html} /> : <main><h1>Case study not found</h1><p><a href="/projects/">Back to projects</a></p></main>}
+</SiteLayout>

@@ -1,0 +1,4 @@
+.section_industries-list .career12_list.industries-card-list {
+  display: grid;
+  gap: clamp(1rem, 2vw, 1.5rem);
+}

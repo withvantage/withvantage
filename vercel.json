@@ -1,0 +1,18 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "astro",
+  "buildCommand": "npm run build",
+  "outputDirectory": "dist",
+  "trailingSlash": true,
+  "redirects": [
+    {"source": "/about.html", "destination": "/about/", "permanent": true},
+    {"source": "/contact.html", "destination": "/contact/", "permanent": true},
+    {"source": "/industries.html", "destination": "/industries/", "permanent": true},
+    {"source": "/insights.html", "destination": "/insights/", "permanent": true},
+    {"source": "/legal.html", "destination": "/legal/", "permanent": true},
+    {"source": "/pricing.html", "destination": "/pricing/", "permanent": true},
+    {"source": "/projects.html", "destination": "/projects/", "permanent": true},
+    {"source": "/services.html", "destination": "/services/", "permanent": true},
+    {"source": "/solutions.html", "destination": "/solutions/", "permanent": true}
+  ]
+}

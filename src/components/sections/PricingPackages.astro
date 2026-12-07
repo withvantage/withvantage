@@ -1,0 +1,37 @@
+---
+import type {HomePackage} from '@/types/content';
+
+interface Props { packages?: HomePackage[] }
+const {packages = []} = Astro.props;
+---
+
+<div class="w-layout-grid home_pricing_grid-list text-color-white">
+  {packages.map((item) => {
+    const price = item.price?.trim() ?? '';
+    const hasFrom = /^from\s*/i.test(price);
+    const amount = price.replace(/^from\s*/i, '');
+    return (
+      <article class="home_pricing_plan">
+        <div class="margin-bottom margin-tiny"><div class="tag"><div class="text-style-tagline">{item.eyebrow}</div></div></div>
+        <div class="margin-bottom margin-large"><h3 class="heading-style-h5">{item.title}</h3></div>
+        {price && <div class="margin-bottom margin-xxsmall"><div class="heading-style-h2">{hasFrom && <span class="heading-style-h5">from</span>}{hasFrom ? ` ${amount}` : price}</div></div>}
+        <div class="text-size-small">{item.description.split('\n').map((line, index) => <Fragment>{index > 0 && <br />}{line}</Fragment>)}</div>
+        <div class="margin-top margin-medium"><a href={item.buttonUrl || '/contact/'} class="button is-alternate max-width-full w-button">{item.buttonLabel || 'Get started ->'}</a></div>
+        <div class="margin-top margin-medium">
+          <div class="home_pricing_feature-list">
+            <div class="text-size-tiny">INCLUDES</div>
+            <div class="includes-list">
+              {(item.features ?? []).map((feature) => (
+                <div class="home_pricing_feature">
+                  <div class="home_pricing_icon-wrapper" aria-hidden="true"><div class="icon-embed-xsmall w-embed"><svg width="100%" height="100%" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M20.3479 7.56384 9.7479 18.1638a.5.5 0 0 1-.71 0l-5.39-5.39a.5.5 0 0 1 0-.71l.7-.7a.5.5 0 0 1 .71 0l4.33 4.33 9.55-9.55a.5.5 0 0 1 .71 0l.71.71a.5.5 0 0 1 0 .71Z" fill="currentColor" /></svg></div></div>
+                  <div class="text-size-regular">{feature}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+        {item.bestFor && <div class="margin-top margin-medium"><div class="home_pricing_feature-list"><div class="text-size-tiny">BEST FOR</div><div class="text-size-small">{item.bestFor}</div></div></div>}
+      </article>
+    );
+  })}
+</div>

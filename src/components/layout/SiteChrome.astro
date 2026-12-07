@@ -1,0 +1,6 @@
+---
+import {getSharedChrome} from '@/utils/source-pages';
+const chrome = await getSharedChrome();
+const {part} = Astro.props as {part: 'navigation' | 'footer'};
+---
+<Fragment set:html={chrome[part]} />
