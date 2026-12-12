@@ -12,8 +12,9 @@ interface Props {
   twitterTitle?: string;
   twitterDescription?: string;
   canonical?: string;
+  robots?: string;
 }
-const {title = 'Vantage Studio', description = '', canonical, ogImage, ogImageAlt, ogTitle, ogDescription, twitterTitle, twitterDescription} = Astro.props;
+const {title = 'Vantage Studio', description = '', canonical, robots, ogImage, ogImageAlt, ogTitle, ogDescription, twitterTitle, twitterDescription} = Astro.props;
 const canonicalUrl = canonical ?? (Astro.site ? new URL(Astro.url.pathname, Astro.site).toString() : undefined);
 ---
 <!doctype html>
@@ -24,6 +25,7 @@ const canonicalUrl = canonical ?? (Astro.site ? new URL(Astro.url.pathname, Astr
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     {description && <meta name="description" content={description} />}
+    {robots && <meta name="robots" content={robots} />}
     {canonicalUrl && <link rel="canonical" href={canonicalUrl} />}
     <meta property="og:type" content="website" />
     <meta property="og:title" content={ogTitle || title} />

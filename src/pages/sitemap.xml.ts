@@ -4,7 +4,7 @@ import type {CmsPage, ProjectCaseStudy} from '@/types/content';
 
 const staticRoutes = [
   '/', '/about/', '/contact/', '/industries/', '/insights/', '/legal/', '/pricing/',
-  '/projects/', '/services/', '/solutions/', '/starter-components/', '/style-guide/', '/401/',
+  '/projects/', '/services/', '/solutions/',
 ];
 const types = [
   ['service', 'services'], ['industry', 'industries'], ['solution', 'solutions'],

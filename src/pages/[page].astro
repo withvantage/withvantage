@@ -26,6 +26,7 @@ export async function getStaticPaths() {
 }
 
 const {sourcePage} = Astro.props;
+const robots = ['starter-components', 'style-guide', '401'].includes(sourcePage) ? 'noindex,follow' : undefined;
 const page = await getSourcePage(sourcePage);
 let title = page.title;
 let description = page.description;
@@ -128,7 +129,7 @@ if (sourcePage === 'solutions') {
   }
 }
 ---
-<SiteLayout title={title} description={description} canonical={canonical} ogTitle={title} ogDescription={description} ogImage={socialImage} ogImageAlt={title} twitterTitle={title} twitterDescription={description}>
+<SiteLayout title={title} description={description} canonical={canonical} robots={robots} ogTitle={title} ogDescription={description} ogImage={socialImage} ogImageAlt={title} twitterTitle={title} twitterDescription={description}>
   {page.html.split(/(<!--trusted-teams-slot-->|<!--pricing-packages-slot-->)/g).map((part) => {
     if (part === trustedTeamsMarker && trustedTeams) {
       return <TrustedTeams heading={trustedTeams.trustedHeading} logos={trustedTeams.trustedLogos} />;
