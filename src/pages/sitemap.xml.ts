@@ -8,7 +8,7 @@ const staticRoutes = [
 ];
 const types = [
   ['service', 'services'], ['industry', 'industries'], ['solution', 'solutions'],
-  ['insight', 'insights'], ['insightCategory', 'insights/category'],
+  ['insight', 'insights'],
 ] as const;
 
 export const GET: APIRoute = async () => {

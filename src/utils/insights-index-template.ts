@@ -73,7 +73,7 @@ export function renderInsightsIndex(html: string, articles: InsightIndexItem[], 
       item.querySelectorAll('[id]').forEach((element) => element.removeAttribute('id'));
       const link = item.querySelector<HTMLAnchorElement>('a.category-filter-link');
       if (link) {
-        link.href = `/insights/category/${category.slug}/`;
+        link.href = '#insights-list-results';
         link.dataset.insightFilter = category.slug;
         link.setAttribute('aria-controls', 'insights-list-results');
       }

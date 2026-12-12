@@ -15,7 +15,6 @@ export const projectsIndexQuery = () => `*[_type == "project" && defined(slug.cu
 export const projectBySlugQuery = () => `*[_type == "project" && slug.current == $slug][0] { ${projectCaseStudyFields} }`;
 export const allProjectsQuery = () => `*[_type == "project" && defined(slug.current)] | order(publishedAt desc, _createdAt desc) { ${projectCaseStudyFields} }`;
 
-export const categoriesWithInsights = () => `*[_type == "insightCategory" && defined(slug.current)] | order(_createdAt asc) { _id, title, "slug": slug.current, seo, "relatedInsights": *[_type == "insight" && references(^._id)] | order(publishedAt desc) { _id, title, "slug": slug.current, summary, mainImage, thumbnail } }`;
 
 export const insightsIndexQuery = () => `*[_type == "insight" && defined(slug.current)] | order(publishedAt desc, _createdAt desc) {
   _id, title, "slug": slug.current, summary, mainImage, thumbnail, featured, publishedAt,
