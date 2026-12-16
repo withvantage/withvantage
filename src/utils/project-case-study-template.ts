@@ -176,6 +176,29 @@ function fillContentSections(document: Document, project: ProjectCaseStudy) {
   original.replaceWith(...rendered);
 }
 
+function interleaveGallery(document: Document) {
+  const gallery = document.querySelector<HTMLElement>('.section_case-study_layout');
+  if (!gallery) return;
+  const rows = [...gallery.querySelectorAll<HTMLElement>('.case-study_layout_component > .case-study_layout_grid-list')];
+  const sections = [...document.querySelectorAll<HTMLElement>('.section_case-study_gallery-2')];
+  if (rows.length < 2 || !sections.length) return;
+
+  const parts: HTMLElement[] = [];
+  rows.forEach((row, index) => {
+    // Keep the existing gallery styling and each row's two-one-two layout.
+    const part = gallery.cloneNode(true) as HTMLElement;
+    part.removeAttribute('id');
+    part.querySelectorAll('[id]').forEach((node) => node.removeAttribute('id'));
+    const partRows = [...part.querySelectorAll<HTMLElement>('.case-study_layout_component > .case-study_layout_grid-list')];
+    partRows.forEach((candidate, candidateIndex) => {
+      if (candidateIndex !== index) candidate.remove();
+    });
+    parts.push(part);
+    if (index < rows.length - 1 && sections[index]) parts.push(sections[index]);
+  });
+  gallery.replaceWith(...parts);
+}
+
 export function renderProjectCaseStudy(html: string, project: ProjectCaseStudy) {
   const document = new JSDOM(`<body>${html}</body>`).window.document;
   const hero = document.querySelector<HTMLElement>('.case-study_portfolio-header_component');
@@ -188,6 +211,7 @@ export function renderProjectCaseStudy(html: string, project: ProjectCaseStudy) 
   fillOverview(document, project);
   fillGallery(document, project);
   fillContentSections(document, project);
+  interleaveGallery(document);
 
   const closing = project.closingSection;
   if (closing) {
