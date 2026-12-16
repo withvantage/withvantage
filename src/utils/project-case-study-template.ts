@@ -1,5 +1,5 @@
 import {JSDOM} from 'jsdom';
-import {sanityImage} from '@/lib/sanity/image';
+import {sanityResponsiveImage} from '@/lib/sanity/image';
 import type {ProjectCaseStudy} from '@/types/content';
 
 const escapeHtml = (value: string) => value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
@@ -18,14 +18,21 @@ function setText(root: ParentNode, selector: string, value?: string) {
 
 function setImage(element: HTMLImageElement | null, source: unknown, alt: string) {
   if (!element) return;
-  const url = sanityImage(source as any, 1800);
-  if (!url) {
+  const image = sanityResponsiveImage(source as any);
+  if (!image) {
     element.closest('.case-study_portfolio-header_image-wrapper, .case-study_layout_row, .case-study_layout_row-one')?.remove();
     return;
   }
-  element.src = url;
-  element.removeAttribute('srcset');
-  element.removeAttribute('sizes');
+  const hero = element.classList.contains('case-study_portfolio-header_image');
+  const fullWidth = hero || element.classList.contains('one');
+  element.src = image.src;
+  element.srcset = image.srcset;
+  element.sizes = fullWidth
+    ? '(min-width: 1578px) 1420px, 90vw'
+    : '(max-width: 767px) 90vw, (min-width: 1578px) 705px, 45vw';
+  element.loading = hero ? 'eager' : 'lazy';
+  element.decoding = 'async';
+  if (hero) element.setAttribute('fetchpriority', 'high');
   element.alt = alt;
 }
 
