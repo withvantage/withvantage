@@ -141,7 +141,7 @@ export interface AboutPageContent {
 export interface HomePoint { _key?: string; number?: string; heading: string; body: string; image?: any; imageAlt?: string }
 export interface HomeMetric { _key?: string; label: string; value: string }
 export interface HomePackage { _key?: string; eyebrow?: string; title: string; price?: string; description: string; features?: string[]; bestFor?: string; buttonLabel?: string; buttonUrl?: string }
-export interface HomeProject { _id: string; title: string; clientName?: string; slug: string; tags?: string[]; summary?: string; heroImage?: any; clientLogo?: any }
+export interface HomeProject { _id: string; title: string; clientName?: string; slug: string; tags?: string[]; summary?: string; heroImage?: any; clientLogo?: any; previewResults?: {_key?: string; title?: string; body?: string}[] }
 export interface ProjectCaseStudy extends HomeProject {
   heroHeading?: string;
   heroSubheading?: string;
@@ -151,7 +151,6 @@ export interface ProjectCaseStudy extends HomeProject {
   overviewContactPrompt?: string;
   overviewCta?: {label?: string; url?: string};
   overviewFacts?: {_key?: string; title?: string; body?: string}[];
-  previewResults?: {_key?: string; title?: string; body?: string}[];
   sections?: {_key?: string; eyebrow?: string; heading?: string; body?: string; image?: any; items?: string[]; cards?: {_key?: string; title?: string; body?: string}[]; contactPrompt?: string; cta?: {label?: string; url?: string}}[];
   gallery?: any[];
   closingSection?: {heading?: string; body?: string; cta?: {topLabel?: string; buttonLabel?: string; url?: string}};

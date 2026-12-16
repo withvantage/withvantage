@@ -22,13 +22,9 @@ function setImage(element: HTMLImageElement | null, source: unknown, alt: string
   element.alt = alt;
 }
 
-export function renderProjectsIndex(html: string, projects: ProjectPreview[]) {
-  const document = new JSDOM(`<body>${html}</body>`).window.document;
-  const list = document.querySelector<HTMLElement>('.projects-list_list-wrapper');
-  if (!list) return document.body.innerHTML;
-
+function fillProjectList(list: HTMLElement, projects: ProjectPreview[]) {
   const templates = [...list.querySelectorAll<HTMLElement>(':scope > .project-card')];
-  if (!templates.length) return document.body.innerHTML;
+  if (!templates.length) return;
   const cards = projects.map((project, index) => {
     const card = templates[index % Math.min(templates.length, 2)]?.cloneNode(true) as HTMLElement | undefined;
     if (!card) return undefined;
@@ -75,5 +71,19 @@ export function renderProjectsIndex(html: string, projects: ProjectPreview[]) {
   }).filter((card): card is HTMLElement => Boolean(card));
 
   list.replaceChildren(...cards);
+}
+
+export function renderProjectsList(html: string, projects: ProjectPreview[]) {
+  const document = new JSDOM(`<body>${html}</body>`).window.document;
+  const list = document.querySelector<HTMLElement>('.projects-list_list-wrapper');
+  if (!list) return '';
+  fillProjectList(list, projects);
+  return list.outerHTML;
+}
+
+export function renderProjectsIndex(html: string, projects: ProjectPreview[]) {
+  const document = new JSDOM(`<body>${html}</body>`).window.document;
+  const list = document.querySelector<HTMLElement>('.projects-list_list-wrapper');
+  if (list) fillProjectList(list, projects);
   return document.body.innerHTML;
 }

@@ -50,7 +50,7 @@ export const homePageQuery = () => `*[_type == "homePage" && _id == "homePage"][
   trustedHeading, trustedLogos[]{_key, name, image, alt},
   challengeHeading, challengeBody, challengePoints[]{_key, heading, body, image, imageAlt},
   workEyebrow, workHeading, workBody,
-  "featuredProjects": featuredProjects[]->{_id, title, clientName, "slug": slug.current, tags, summary, heroImage, clientLogo},
+  "featuredProjects": featuredProjects[]->{_id, title, clientName, "slug": slug.current, tags, summary, heroImage, clientLogo, previewResults[]{_key, title, body}},
   proofHeading, proofBody, proofPoints[]{_key, label, value},
   pricingEyebrow, pricingHeading, pricingBody, packages[]{_key, eyebrow, title, price, description, features, bestFor, buttonLabel, buttonUrl},
   faqHeading, faqBody, faqCtaLabel, faqCtaUrl, faqs[]{_key, question, answer},

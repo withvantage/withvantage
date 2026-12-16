@@ -1,6 +1,7 @@
 import {JSDOM} from 'jsdom';
 import {sanityImage} from '@/lib/sanity/image';
 import type {HomeMetric, HomePageContent, HomePoint, HomeProject} from '@/types/content';
+import {renderProjectsList} from '@/utils/projects-page-template';
 
 function setText(document: Document, selector: string, value?: string) {
   const element = document.querySelector<HTMLElement>(selector);
@@ -75,44 +76,12 @@ function setTextIn(root: ParentNode, selector: string, value?: string) {
   if (element && value !== undefined) setBlockText(element, value);
 }
 
-function fillProjects(document: Document, projects: HomeProject[] = []) {
-  const section = document.querySelector<HTMLElement>('.section_home_logo');
-  const container = section?.querySelector<HTMLElement>('.home_logo_component');
-  if (!section || !container) return;
-  const templates = [...container.querySelectorAll<HTMLElement>('.home_logo_card')];
-  if (!projects.length) {
-    templates.forEach((card) => card.remove());
-    return;
-  }
-  projects.forEach((project, index) => {
-    const template = templates[index] ?? templates[index % Math.max(templates.length, 1)];
-    if (!template) return;
-    const card = template.cloneNode(true) as HTMLElement;
-    card.removeAttribute('id');
-    card.querySelectorAll('[id]').forEach((el) => el.removeAttribute('id'));
-    setImage(card.querySelector<HTMLImageElement>('.project_image'), project.heroImage, project.title, 1500);
-    const clientLogo = card.querySelector<HTMLImageElement>('.logo-project');
-    if (project.clientLogo) setImage(clientLogo, project.clientLogo, project.clientName ?? project.title, 520);
-    else clientLogo?.remove();
-    const tags = card.querySelector<HTMLElement>('.tags-wrapper');
-    const tagTemplate = tags?.querySelector<HTMLElement>('.tag');
-    if (tags && tagTemplate) {
-      tags.replaceChildren();
-      (project.tags ?? []).forEach((tag) => {
-        const element = tagTemplate.cloneNode(true) as HTMLElement;
-        setTextIn(element, '.text-style-tagline', tag);
-        tags.append(element);
-      });
-    }
-    setTextIn(card, '.heading-style-h3', project.title);
-    setTextIn(card, '.home_logo_card-content-top p.text-size-regular', project.summary ?? '');
-    card.querySelector('.project-data-wrapper')?.remove();
-    const link = card.querySelector<HTMLAnchorElement>('.button.is-link');
-    if (link) link.href = `/projects/${project.slug}/`;
-    if (index > 0) card.classList.remove('card-1', 'card-2');
-    container.append(card);
-  });
-  templates.forEach((card) => card.remove());
+function fillProjects(document: Document, workPageHtml: string, projects: HomeProject[] = []) {
+  const container = document.querySelector<HTMLElement>('.section_home_logo .home_logo_component');
+  if (!container) return;
+  const list = renderProjectsList(workPageHtml, projects);
+  if (list) container.replaceWith(JSDOM.fragment(list));
+  else container.remove();
 }
 
 function fillPackages(document: Document, page: HomePageContent) {
@@ -150,7 +119,7 @@ function fillFaqs(document: Document, page: HomePageContent) {
   existing.slice((page.faqs ?? []).length).forEach((item) => item.remove());
 }
 
-export function renderHomePage(html: string, page: HomePageContent) {
+export function renderHomePage(html: string, page: HomePageContent, workPageHtml: string) {
   const document = new JSDOM(`<body>${html}</body>`).window.document;
   setText(document, '.section_header33 h1', page.heroHeading);
   setText(document, '.section_header33 .header33_content .text-size-regular', page.heroIntro);
@@ -177,7 +146,7 @@ export function renderHomePage(html: string, page: HomePageContent) {
   setText(document, '.section_home_logo .text-style-tagline', page.workEyebrow);
   setText(document, '.section_home_logo h2', page.workHeading);
   setText(document, '.section_home_logo .max-width-medium p', page.workBody);
-  fillProjects(document, page.featuredProjects ?? []);
+  fillProjects(document, workPageHtml, page.featuredProjects ?? []);
 
   setText(document, '.section_home_layout-1 .home_layout-1_content-left h2', page.proofHeading);
   setText(document, '.section_home_layout-1 .home_layout-1_content-right p', page.proofBody);
