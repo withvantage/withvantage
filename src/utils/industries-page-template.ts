@@ -1,6 +1,6 @@
 import {JSDOM} from 'jsdom';
 import type {CmsPage, IndustriesPageContent} from '@/types/content';
-import {sanityImage} from '@/lib/sanity/image';
+import {sanityResponsiveImage} from '@/lib/sanity/image';
 
 function setText(root: ParentNode, selector: string, value?: string) {
   const element = root.querySelector<HTMLElement>(selector);
@@ -50,11 +50,15 @@ export function renderIndustriesPage(html: string, page: IndustriesPageContent |
       // The Webflow template has a decorative 01 beside each title. Industry cards
       // no longer use sequence numbers in the Astro version.
       card.querySelector('.career12_title-wrapper > p')?.remove();
-      const imageUrl = sanityImage(industry.heroVisual || industry.images?.find((asset) => asset.fieldName === 'Industry - Hero - Visual')?.image, 1200);
-      if (image && imageUrl) {
-        image.src = imageUrl;
+      const heroImage = sanityResponsiveImage(industry.heroVisual || industry.images?.find((asset) => asset.fieldName === 'Industry - Hero - Visual')?.image);
+      if (image && heroImage) {
+        image.src = heroImage.src;
+        image.srcset = heroImage.srcset;
+        image.sizes = '(max-width: 767px) 90vw, 45vw';
         image.alt = name;
         image.classList.remove('w-dyn-bind-empty');
+      } else if (image) {
+        image.remove();
       }
       if (link) link.href = `/industries/${industry.slug}/`;
       card.setAttribute('data-sanity-id', industry._id);

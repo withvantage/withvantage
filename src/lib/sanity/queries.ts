@@ -74,7 +74,7 @@ export const servicesPageQuery = () => `*[_type == "servicesPage" && _id == "ser
 
 export const industriesPageQuery = () => `*[_type == "industriesPage" && _id == "industriesPage"][0] {
   _id, title, heroEyebrow, heroHeading, heroSubheading, heroCtaLabel, heroCtaButtonLabel, heroCtaUrl,
-  "industries": industries[]->{_id, title, "slug": slug.current, simplePageName, simpleHeading, heroHeading, heroSubheading, summary, images, "heroVisual": images[fieldName == "Industry - Hero - Visual"][0].image},
+  "industries": industries[]->{_id, title, "slug": slug.current, simplePageName, simpleHeading, heroHeading, heroSubheading, summary, "heroVisual": coalesce(heroVisual, images[fieldName == "Industry - Hero - Visual"][0].image)},
   closingHeading, closingBody, closingCtaLabel, closingCtaButtonLabel, closingCtaUrl,
   seo{title, description, canonicalUrl, image{..., asset->{_id, url}}}
 }`;
