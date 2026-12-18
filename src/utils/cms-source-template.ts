@@ -1,5 +1,5 @@
 import {JSDOM} from 'jsdom';
-import {sanityImage} from '@/lib/sanity/image';
+import {sanityImage, sanityResponsiveImage} from '@/lib/sanity/image';
 import {getSourcePage} from '@/utils/source-pages';
 import {originalField, type CmsPage} from '@/types/content';
 
@@ -129,16 +129,17 @@ function fillServiceHeroImageColumn(document: Document, column: HTMLElement | nu
   lists.forEach((list, listIndex) => {
     const template = list.querySelector<HTMLElement>(':scope > .service_header_image-wrapper');
     const wrappers = images.flatMap((entry) => {
-      const src = sanityImage(entry.image, 1800);
-      if (!src || !template) return [];
+      const responsive = sanityResponsiveImage(entry.image);
+      if (!responsive || !template) return [];
       const wrapper = template.cloneNode(true) as HTMLElement;
       wrapper.removeAttribute('id');
       wrapper.querySelectorAll('[id]').forEach((element) => element.removeAttribute('id'));
       const image = wrapper.querySelector<HTMLImageElement>('img');
       if (image) {
-        image.src = src;
-        image.removeAttribute('srcset');
-        image.removeAttribute('sizes');
+        image.src = responsive.src;
+        image.srcset = responsive.srcset;
+        image.sizes = '(max-width: 767px) 45vw, (min-width: 1578px) 350px, 23vw';
+        image.decoding = 'async';
         image.classList.remove('w-dyn-bind-empty');
         image.alt = entry.alt ?? '';
         image.loading = 'lazy';
@@ -238,6 +239,18 @@ export async function renderCmsSourceTemplate(kind: CmsKind, page: DetailPage, l
     if (node instanceof document.defaultView!.HTMLImageElement) {
       const src = imageForField(page, key);
       if (src) node.src = src;
+      if (kind === 'service') {
+        const source = key === "Service - What's included - Image" ? page.includedSection?.image
+          : key === 'Service - Who is it for - Image' ? page.audienceSection?.image
+          : page.images?.find((image) => image.fieldName === key)?.image;
+        const responsive = sanityResponsiveImage(source);
+        if (responsive) {
+          node.src = responsive.src;
+          node.srcset = responsive.srcset;
+          node.sizes = '(max-width: 767px) 90vw, 45vw';
+          node.decoding = 'async';
+        }
+      }
       if (!node.alt) {
         const sectionAlt = key === "Service - What's included - Image"
           ? page.includedSection?.image?.alt
