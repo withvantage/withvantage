@@ -17,11 +17,7 @@ const title = page.seo?.title || page.title;
 const description = page.seo?.description || page.summary || page.heroSubheading || '';
 const heroImage = page.mainImage || page.thumbnail || page.images?.[0]?.image;
 const image = sanityImage(heroImage, 1800);
-const socialImage = sanitySocialImage(page.seo?.image)
-  || sanitySocialImage(heroImage)
-  || sanitySocialImage(page.heroImageListLeft?.[0]?.image)
-  || sanitySocialImage(page.relatedInsights?.[0]?.mainImage)
-  || sanitySocialImage(page.relatedInsights?.[0]?.thumbnail);
+const socialImage = sanitySocialImage(page.seo?.image);
 const paragraphs = page.body ?? [];
 const sectionTitle = (section: {heading?: string}, index: number) => section.heading || `${kind} section ${index + 1}`;
 const latestInsights = kind === 'insight'

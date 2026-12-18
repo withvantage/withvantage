@@ -31,14 +31,14 @@ const robots = ['starter-components', 'style-guide', '401'].includes(sourcePage)
 const page = await getSourcePage(sourcePage);
 let title = page.title;
 let description = page.description;
-let socialImage = page.ogImage;
+let socialImage: string | undefined;
 let canonical: string | undefined;
 let trustedTeams: HomePageContent | null = null;
 const staticMetadata = await fetchSanity<SitePageMetadata | null>(staticPageMetadataQuery(), {pageKey: sourcePage});
 if (staticMetadata) {
   title = staticMetadata.seo?.title || title;
   description = staticMetadata.seo?.description || description;
-  socialImage = sanitySocialImage(staticMetadata.seo?.image) || socialImage;
+  socialImage = sanitySocialImage(staticMetadata.seo?.image);
   canonical = staticMetadata.seo?.canonicalUrl;
 }
 if (sourcePage === 'about') {
@@ -47,7 +47,7 @@ if (sourcePage === 'about') {
     page.html = renderAboutPage(page.html, about);
     title = about.seo?.title || page.title;
     description = about.seo?.description || page.description;
-    socialImage = sanitySocialImage(about.seo?.image || about.heroBackground) || socialImage;
+    socialImage = sanitySocialImage(about.seo?.image);
     canonical = about.seo?.canonicalUrl;
   }
 }
@@ -61,7 +61,7 @@ if (sourcePage === 'pricing') {
     page.html = renderPricingPage(page.html, pricingContent);
     title = pricingContent.seo?.title || title;
     description = pricingContent.seo?.description || description;
-    socialImage = sanitySocialImage(pricingContent.seo?.image) || socialImage;
+    socialImage = sanitySocialImage(pricingContent.seo?.image);
     canonical = pricingContent.seo?.canonicalUrl || canonical;
   }
   if (trustedTeams?.trustedLogos?.length) page.html = replaceTrustedTeamsSectionWithSlot(page.html);
@@ -87,7 +87,7 @@ if (sourcePage === 'services') {
     page.html = renderServicesPage(page.html, servicesPage, services);
     title = servicesPage.seo?.title || page.title;
     description = servicesPage.seo?.description || page.description;
-    socialImage = sanitySocialImage(servicesPage.seo?.image) || socialImage;
+    socialImage = sanitySocialImage(servicesPage.seo?.image);
     canonical = servicesPage.seo?.canonicalUrl;
   }
 }
@@ -109,7 +109,7 @@ if (sourcePage === 'industries') {
   if (industriesPage) {
     title = industriesPage.seo?.title || page.title;
     description = industriesPage.seo?.description || page.description;
-    socialImage = sanitySocialImage(industriesPage.seo?.image) || socialImage;
+    socialImage = sanitySocialImage(industriesPage.seo?.image);
     canonical = industriesPage.seo?.canonicalUrl;
   }
 }
@@ -125,7 +125,7 @@ if (sourcePage === 'solutions') {
   if (solutionsPage) {
     title = solutionsPage.seo?.title || page.title;
     description = solutionsPage.seo?.description || page.description;
-    socialImage = sanitySocialImage(solutionsPage.seo?.image) || socialImage;
+    socialImage = sanitySocialImage(solutionsPage.seo?.image);
     canonical = solutionsPage.seo?.canonicalUrl;
   }
 }

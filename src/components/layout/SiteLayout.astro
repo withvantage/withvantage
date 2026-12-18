@@ -32,7 +32,7 @@ const canonicalUrl = canonical ?? (Astro.site ? new URL(Astro.url.pathname, Astr
     {(ogDescription || description) && <meta property="og:description" content={ogDescription || description} />}
     {ogImage && <meta property="og:image" content={ogImage} />}
     {ogImage && <meta property="og:image:alt" content={ogImageAlt || ogTitle || title} />}
-    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:card" content={ogImage ? "summary_large_image" : "summary"} />
     <meta name="twitter:title" content={twitterTitle || title} />
     {(twitterDescription || description) && <meta name="twitter:description" content={twitterDescription || description} />}
     {ogImage && <meta name="twitter:image" content={ogImage} />}
