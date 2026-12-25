@@ -46,12 +46,11 @@ export const aboutPageQuery = () => `*[_type == "aboutPage" && _id == "aboutPage
 export const homePageQuery = () => `*[_type == "homePage" && _id == "homePage"][0] {
   _id, title,
   heroHeading, heroIntro, heroBackground, heroCtaLabel, heroCtaUrl, heroSecondaryLabel,
-  heroProjectImagesLeft, heroProjectImagesRight,
   heroPoints[]{_key, number, heading, body},
   trustedHeading, trustedLogos[]{_key, name, image, alt},
   challengeHeading, challengeBody, challengePoints[]{_key, heading, body, image, imageAlt},
   workEyebrow, workHeading, workBody,
-  "featuredProjects": featuredProjects[]->{_id, title, clientName, "slug": slug.current, tags, summary, heroImage, "heroGallery": gallery[0...2], clientLogo, previewResults[]{_key, title, body}},
+  "featuredProjects": featuredProjects[]->{_id, title, clientName, "slug": slug.current, tags, summary, heroImage, clientLogo, previewResults[]{_key, title, body}},
   proofHeading, proofBody, proofPoints[]{_key, label, value},
   pricingEyebrow, pricingHeading, pricingBody, packages[]{_key, eyebrow, title, price, description, features, bestFor, buttonLabel, buttonUrl},
   faqHeading, faqBody, faqCtaLabel, faqCtaUrl, faqs[]{_key, question, answer},

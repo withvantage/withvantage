@@ -160,8 +160,6 @@ export interface ProjectCaseStudy extends HomeProject {
   seo?: {title?: string; description?: string; canonicalUrl?: string; image?: any};
 }
 export interface HomePageContent {
-  heroProjectImagesLeft?: import('@sanity/image-url').SanityImageSource[];
-  heroProjectImagesRight?: import('@sanity/image-url').SanityImageSource[];
   _id: string;
   title: string;
   heroHeading: string;
@@ -179,7 +177,7 @@ export interface HomePageContent {
   workEyebrow?: string;
   workHeading?: string;
   workBody?: string;
-  featuredProjects?: (HomeProject & {heroGallery?: import('@sanity/image-url').SanityImageSource[]})[];
+  featuredProjects?: HomeProject[];
   proofHeading?: string;
   proofBody?: string;
   proofPoints?: HomeMetric[];

@@ -1,7 +1,6 @@
 import {JSDOM} from 'jsdom';
 import {sanityImage} from '@/lib/sanity/image';
 import type {HomeMetric, HomePageContent, HomePoint, HomeProject} from '@/types/content';
-import {addHomeHeroImages} from '@/utils/home-hero-images';
 import {renderProjectsList} from '@/utils/projects-page-template';
 
 function setText(document: Document, selector: string, value?: string) {
@@ -130,7 +129,6 @@ export function renderHomePage(html: string, page: HomePageContent, workPageHtml
     setTextIn(heroCta, '.heading-style-h6', page.heroCtaLabel);
     setTextIn(heroCta, '.right-btn-cta .text-size-regular', page.heroSecondaryLabel);
   }
-  addHomeHeroImages(document, page);
   const heroVideo = document.querySelector<HTMLVideoElement>('.section_header33 video');
   const heroPoster = sanityImage(page.heroBackground as any, 2000);
   if (heroVideo && heroPoster) {
