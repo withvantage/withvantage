@@ -1,4 +1,5 @@
 import {JSDOM} from 'jsdom';
+import {replaceHomeHero} from '@/utils/home-hero';
 import {sanityImage} from '@/lib/sanity/image';
 import type {HomeMetric, HomePageContent, HomePoint, HomeProject} from '@/types/content';
 import {renderProjectsList} from '@/utils/projects-page-template';
@@ -121,21 +122,8 @@ function fillFaqs(document: Document, page: HomePageContent) {
 
 export function renderHomePage(html: string, page: HomePageContent, workPageHtml: string) {
   const document = new JSDOM(`<body>${html}</body>`).window.document;
-  setText(document, '.section_header33 h1', page.heroHeading);
-  setText(document, '.section_header33 .header33_content .text-size-regular', page.heroIntro);
-  const heroCta = document.querySelector<HTMLAnchorElement>('.section_header33 .main-cta-btn');
-  if (heroCta) {
-    if (page.heroCtaUrl) heroCta.href = page.heroCtaUrl;
-    setTextIn(heroCta, '.heading-style-h6', page.heroCtaLabel);
-    setTextIn(heroCta, '.right-btn-cta .text-size-regular', page.heroSecondaryLabel);
-  }
-  const heroVideo = document.querySelector<HTMLVideoElement>('.section_header33 video');
-  const heroPoster = sanityImage(page.heroBackground as any, 2000);
-  if (heroVideo && heroPoster) {
-    heroVideo.poster = heroPoster;
-    heroVideo.style.backgroundImage = `url("${heroPoster}")`;
-  }
-  fillPoints(document, '.section_header33 .home_stats-1_list', '.home_stats-1_item', page.heroPoints);
+  replaceHomeHero(document, page);
+  fillPoints(document, '.home_stats-1_component.hero .home_stats-1_list', '.home_stats-1_item', page.heroPoints);
   const trustedSection = document.querySelector('.section_home_stats-2');
   if (trustedSection) trustedSection.replaceWith(document.createComment('trusted-teams-slot'));
 
