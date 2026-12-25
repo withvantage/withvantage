@@ -36,21 +36,13 @@ export function addHomeHeroImages(document: Document, page: HomePageContent) {
       frame.append(image);
       group.append(frame);
     }
-    if (group.childElementCount) {
-      track.style.setProperty('--image-count', String(group.childElementCount));
-      track.append(group, group.cloneNode(true));
-    }
+    track.append(group);
     lane.append(track);
     gallery.append(lane);
   }
 
   if (!gallery.querySelector('img')) return;
-  const pause = document.createElement('label');
-  pause.className = 'home-hero-images__pause';
-  const checkbox = document.createElement('input');
-  checkbox.type = 'checkbox';
-  pause.append(checkbox, 'Pause project images');
-  gallery.append(pause);
   cta.before(gallery);
   hero.classList.add('home-hero-with-images');
+  hero.closest('.section_header33')?.classList.add('home-hero-scroll');
 }

@@ -9,35 +9,16 @@
   gap: clamp(1.5rem, 8vw, 5rem);
   width: min(100%, 38rem);
   margin: 1.5rem auto;
-  padding-bottom: 2rem;
-}
-
-.home-hero-images__lane {
-  height: clamp(9rem, 34vw, 15rem);
-  overflow: hidden;
-  mask-image: linear-gradient(transparent, black 12%, black 88%, transparent);
-}
-
-.home-hero-images__track {
-  animation: home-hero-rise calc(30s + var(--image-count, 1) * 9s) linear infinite -8s;
-}
-
-.home-hero-images__lane:nth-child(2) .home-hero-images__track {
-  animation-duration: calc(37s + var(--image-count, 1) * 9s);
-  animation-delay: -28s;
 }
 
 .home-hero-images__group {
   display: flex;
   flex-direction: column;
-  justify-content: space-around;
-  min-height: 28rem;
-  gap: clamp(1.75rem, 5vw, 5rem);
-  padding-block: 1.5rem;
+  gap: clamp(2.5rem, 11svh, 8rem);
 }
 
 .home-hero-images__frame {
-  width: 84%;
+  width: 86%;
   align-self: flex-start;
   aspect-ratio: 4 / 3;
   overflow: hidden;
@@ -55,8 +36,12 @@
 }
 
 .home-hero-images__frame:nth-child(even) {
-  width: 66%;
-  aspect-ratio: 3 / 2;
+  width: 68%;
+  aspect-ratio: 1;
+}
+
+.home-hero-images__frame + .home-hero-images__frame {
+  display: none;
 }
 
 .home-hero-images__frame img {
@@ -66,73 +51,73 @@
   object-fit: cover;
 }
 
-.home-hero-images__pause {
-  position: absolute;
-  inset: auto auto 0 50%;
-  translate: -50% 0;
-  display: flex;
-  align-items: center;
-  gap: .35rem;
-  border-radius: .3rem;
-  padding: .2rem .55rem;
-  color: #303547;
-  background: #f5f5fa;
-  font-size: .75rem;
-  white-space: nowrap;
-  cursor: pointer;
+@keyframes home-hero-scroll-past {
+  from { transform: translateY(var(--project-start)); }
+  to { transform: translateY(calc(-100% - 8rem)); }
 }
 
-.home-hero-images:has(input:checked) .home-hero-images__track {
-  animation-play-state: paused;
-}
+@supports (animation-timeline: view()) {
+  @media (min-width: 64rem) and (min-height: 42rem) and (prefers-reduced-motion: no-preference) {
+    .section_header33.home-hero-scroll {
+      display: block;
+      min-height: 225svh;
+      view-timeline-name: --home-hero-scroll;
+    }
 
-@keyframes home-hero-rise {
-  to { transform: translateY(-50%); }
-}
+    .home-hero-scroll > .padding-global.full-height {
+      position: sticky;
+      top: 0;
+      z-index: 1;
+      height: 100svh;
+    }
 
-@media (min-width: 64rem) {
-  .header33_content.home-hero-with-images {
-    padding-inline: min(18vw, 17rem);
-  }
+    .home-hero-scroll > .header33_background-video-wrapper {
+      position: sticky;
+      inset: auto;
+      top: 0;
+      height: 100svh;
+      margin-top: -100svh;
+    }
 
-  .home-hero-images {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    margin: 0;
-    padding: 0;
-    display: flex;
-    justify-content: space-between;
-    pointer-events: none;
-  }
+    .home-hero-scroll > .home_stats-1_component {
+      position: absolute;
+      bottom: 0;
+    }
 
-  .home-hero-images__lane {
-    width: min(17vw, 16.25rem);
-    height: 100%;
-  }
+    .header33_content.home-hero-with-images {
+      padding-inline: min(19vw, 18rem);
+    }
 
-  .home-hero-images__group {
-    min-height: 44rem;
-  }
+    .home-hero-images {
+      position: absolute;
+      inset: -2rem 0;
+      width: 100%;
+      margin: 0;
+      display: flex;
+      justify-content: space-between;
+      overflow: clip;
+      pointer-events: none;
+      mask-image: linear-gradient(transparent, black 12%, black 92%, transparent);
+    }
 
-  .home-hero-images__pause {
-    inset: auto 0 -.5rem auto;
-    translate: none;
-    pointer-events: auto;
-  }
-}
+    .home-hero-images__lane {
+      width: min(18vw, 17rem);
+    }
 
-@media (prefers-reduced-motion: reduce) {
-  .home-hero-images .home-hero-images__track {
-    animation: none;
-  }
+    .home-hero-images__track {
+      --project-start: 24svh;
+      animation: home-hero-scroll-past linear both;
+      animation-timeline: --home-hero-scroll;
+      animation-range: contain 0% contain 96%;
+    }
 
-  .home-hero-images__group {
-    min-height: auto;
-  }
+    .home-hero-images__lane:nth-child(2) .home-hero-images__track {
+      --project-start: 48svh;
+      animation-range: contain 0% contain 100%;
+    }
 
-  .home-hero-images__group + .home-hero-images__group,
-  .home-hero-images__pause {
-    display: none;
+    .home-hero-images__frame + .home-hero-images__frame {
+      display: block;
+    }
   }
 }
