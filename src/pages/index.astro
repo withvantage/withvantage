@@ -11,7 +11,6 @@ import {trustedTeamsMarker} from '@/utils/trusted-teams-slot';
 import {pricingPackagesMarker} from '@/utils/pricing-packages-slot';
 import '@/styles/projects.css';
 import '@/styles/home-hero.css';
-import '@/styles/home.css';
 const page = await getSourcePage('index');
 const home = await fetchSanity<HomePageContent | null>(homePageQuery());
 const workPage = home ? await getSourcePage('projects') : null;
