@@ -194,7 +194,7 @@ function setSplitAction(document: Document, selector: string, action?: {topLabel
 
 function fillProcessSteps(section: HTMLElement | null, steps: NonNullable<DetailPage['processSection']>['steps']) {
   if (!section || !steps) return;
-  const list = section.querySelector<HTMLElement>('.industry_layout-1_timeline-right');
+  const list = section.querySelector<HTMLElement>('.industry_layout-1_timeline-step-wrapper');
   const template = list?.querySelector<HTMLElement>('.industry_layout-1_timeline-step');
   if (!list || !template) return;
   list.replaceChildren();
