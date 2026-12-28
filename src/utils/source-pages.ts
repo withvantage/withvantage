@@ -1,6 +1,7 @@
 import {readFile} from 'node:fs/promises';
 import {join} from 'node:path';
 import {JSDOM} from 'jsdom';
+import {fillSiteFooter} from './site-footer';
 
 const exportDir = join(process.cwd(), 'tci-code-export');
 
@@ -72,6 +73,7 @@ export async function getSourcePage(page: string): Promise<SourcePage> {
     bannerLink.textContent = 'Start here ';
     bannerLink.append(icon);
   }
+  await fillSiteFooter(document);
   html = document.body.innerHTML;
 
   return {page, title, description, ogImage, ogTitle, ogDescription, twitterTitle, twitterDescription, html};
