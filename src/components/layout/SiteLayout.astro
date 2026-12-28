@@ -47,7 +47,7 @@ const canonicalUrl = canonical ?? (Astro.site ? new URL(Astro.url.pathname, Astr
       .text-style-tagline { font-weight: 400; }
     </style>
   </head>
-  <body>
+  <body class={Astro.url.pathname === '/' ? 'is-homepage' : undefined}>
     <slot />
     <script>
       import '@/scripts/site-interactions';
