@@ -4,6 +4,10 @@
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
   "trailingSlash": true,
+  "headers": [
+    {"source": "/solutions", "headers": [{"key": "X-Robots-Tag", "value": "noindex"}]},
+    {"source": "/solutions/:path*", "headers": [{"key": "X-Robots-Tag", "value": "noindex"}]}
+  ],
   "redirects": [
     {"source": "/about.html", "destination": "/about/", "permanent": true},
     {"source": "/contact.html", "destination": "/contact/", "permanent": true},

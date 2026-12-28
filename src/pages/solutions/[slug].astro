@@ -1,9 +1,11 @@
 ---
+import {solutionsVisible} from '@/utils/site-visibility';
 import CmsDetail from '@/components/sections/CmsDetail.astro';
 import {bySlug, listByType, fetchSanity} from '@/lib/sanity/queries';
 import type {CmsPage} from '@/types/content';
 
 export async function getStaticPaths() {
+  if (!solutionsVisible) return [];
   const pages = await fetchSanity<CmsPage[]>(listByType(), {type: 'solution'});
   return pages.map((page) => ({params: {slug: page.slug}, props: {page}}));
 }

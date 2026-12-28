@@ -1,11 +1,13 @@
+import {solutionsVisible} from '@/utils/site-visibility';
 import type {APIRoute} from 'astro';
 import {listByType, fetchSanity, projectsIndexQuery} from '@/lib/sanity/queries';
 import type {CmsPage, ProjectCaseStudy} from '@/types/content';
 
 const staticRoutes = [
   '/', '/about/', '/contact/', '/industries/', '/insights/', '/legal/', '/pricing/',
-  '/projects/', '/services/', '/solutions/',
+  '/projects/', '/services/',
 ];
+if (solutionsVisible) staticRoutes.push('/solutions/');
 const types = [
   ['service', 'services'], ['industry', 'industries'], ['solution', 'solutions'],
   ['insight', 'insights'],
@@ -14,7 +16,7 @@ const types = [
 export const GET: APIRoute = async () => {
   const site = import.meta.env.SITE || 'https://example.com';
   const [typeRoutes, projects] = await Promise.all([
-    Promise.all(types.map(async ([type, path]) => {
+    Promise.all(types.filter(([type]) => solutionsVisible || type !== 'solution').map(async ([type, path]) => {
     const records = await fetchSanity<CmsPage[]>(listByType(), {type});
     return records.map((record) => `/${path}/${record.slug}/`);
     })),

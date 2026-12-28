@@ -1,3 +1,4 @@
+import {solutionsVisible} from '@/utils/site-visibility';
 import {readFile} from 'node:fs/promises';
 import {join} from 'node:path';
 import {JSDOM} from 'jsdom';
@@ -77,6 +78,12 @@ export async function getSourcePage(page: string): Promise<SourcePage> {
   if (page === 'legal') {
     const policy = document.querySelector('.legal_page-body_component .w-richtext');
     if (policy) policy.innerHTML = privacyPolicy;
+  }
+  if (!solutionsVisible) {
+    for (const link of document.querySelectorAll<HTMLAnchorElement>('a[href]')) {
+      const href = link.getAttribute('href') ?? '';
+      if (/^(?:https?:\/\/(?:www\.)?withvantage\.studio)?\/solutions(?:[/?#]|$)/i.test(href)) link.remove();
+    }
   }
   await fillSiteFooter(document);
   html = document.body.innerHTML;

@@ -1,3 +1,4 @@
+import {solutionsVisible} from '@/utils/site-visibility';
 import {fetchSanity} from '@/lib/sanity/queries';
 
 const pages = [
@@ -27,7 +28,7 @@ export async function fillSiteFooter(document: Document) {
     | order(title asc)`);
   const records = await footerPages;
   const groups = [
-    {heading: 'Pages', links: pages},
+    {heading: 'Pages', links: pages.filter(([, href]) => solutionsVisible || href !== '/solutions/')},
     {heading: 'Industries', links: records.filter(({_type}) => _type === 'industry').map(({title, slug}) => [title, `/industries/${slug}/`])},
     {heading: 'Services', links: records.filter(({_type}) => _type === 'service').map(({title, slug}) => [title, `/services/${slug}/`])},
     {heading: 'Legal', links: [['Privacy Policy', '/legal/']]},
