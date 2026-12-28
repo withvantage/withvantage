@@ -2,6 +2,7 @@ import {readFile} from 'node:fs/promises';
 import {join} from 'node:path';
 import {JSDOM} from 'jsdom';
 import {fillSiteFooter} from './site-footer';
+import privacyPolicy from '@/templates/privacy-policy.html?raw';
 
 const exportDir = join(process.cwd(), 'tci-code-export');
 
@@ -72,6 +73,10 @@ export async function getSourcePage(page: string): Promise<SourcePage> {
     icon.append(path);
     bannerLink.textContent = 'Start here ';
     bannerLink.append(icon);
+  }
+  if (page === 'legal') {
+    const policy = document.querySelector('.legal_page-body_component .w-richtext');
+    if (policy) policy.innerHTML = privacyPolicy;
   }
   await fillSiteFooter(document);
   html = document.body.innerHTML;
