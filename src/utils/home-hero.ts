@@ -19,7 +19,7 @@ export function replaceHomeHero(document: Document, page: HomePageContent) {
   }
   if (page.heroIntro) intro.textContent = page.heroIntro;
   if (page.heroCtaLabel) cta.querySelector('.heading-style-h6')!.textContent = page.heroCtaLabel;
-  if (page.heroSecondaryLabel) cta.querySelector('.right-btn-cta')!.textContent = page.heroSecondaryLabel;
+  if (page.heroSecondaryLabel) cta.querySelector('.right-btn-cta .text-size-regular')!.textContent = page.heroSecondaryLabel;
   if (page.heroCtaUrl) cta.href = page.heroCtaUrl;
 
   const featured = (page.featuredProjects ?? []).flatMap((project) =>

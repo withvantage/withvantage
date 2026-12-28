@@ -19,8 +19,8 @@ function connectHero() {
     if (Math.abs(target - current) < 0.0001) current = target;
     const mobile = window.innerWidth < 768;
     const progress = mobile ? clamp(current / 0.65) : current;
-    left!.style.transform = `translateY(${-85 * progress}%)`;
-    right!.style.transform = `translateY(${-(mobile ? 85 : 60) * progress}%)`;
+    left!.style.transform = `translate3d(0, ${-85 * progress}%, 0)`;
+    right!.style.transform = `translate3d(0, ${-(mobile ? 85 : 60) * progress}%, 0)`;
     frame = current === target ? 0 : requestAnimationFrame(render);
   }
 
