@@ -10,7 +10,6 @@ const pages = [
   ['Insights', '/insights/'],
   ['Projects', '/projects/'],
   ['Contact', '/contact/'],
-  ['Legal', '/legal/'],
 ];
 
 type FooterPage = {_type: 'industry' | 'service'; title: string; slug: string};
@@ -31,10 +30,12 @@ export async function fillSiteFooter(document: Document) {
     {heading: 'Pages', links: pages},
     {heading: 'Industries', links: records.filter(({_type}) => _type === 'industry').map(({title, slug}) => [title, `/industries/${slug}/`])},
     {heading: 'Services', links: records.filter(({_type}) => _type === 'service').map(({title, slug}) => [title, `/services/${slug}/`])},
+    {heading: 'Legal', links: [['Privacy Policy', '/legal/']]},
   ];
 
   groups.forEach(({heading, links}, index) => {
-    const column = columns[index];
+    const column = columns[index] ?? columns[0].cloneNode(true) as Element;
+    if (!columns[index]) footer.insertBefore(column, footer.querySelector(':scope > .footer5_social-icons'));
     const label = column.querySelector('.text-weight-semibold');
     const list = column.querySelector('.footer5_link-list');
     if (label) label.textContent = heading;
