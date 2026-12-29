@@ -32,10 +32,8 @@
     padding: clamp(1rem, 5vw, 1.5rem);
     gap: 1.5rem;
   }
-}
 
-@media (max-width: 479px) {
   .projects-list_list-wrapper .project-data-wrapper {
-    grid-template-columns: minmax(0, 1fr);
+    display: none;
   }
 }
