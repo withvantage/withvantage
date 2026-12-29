@@ -1,3 +1,41 @@
 .projects-list_list-wrapper {
   grid-row-gap: 3rem;
 }
+
+.projects-list_list-wrapper > .project-card {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  min-width: 0;
+}
+
+.projects-list_list-wrapper .tags-wrapper {
+  flex-wrap: wrap;
+}
+
+.projects-list_list-wrapper .logo-project {
+  max-width: 100%;
+  object-fit: contain;
+  object-position: left;
+}
+
+@media (max-width: 767px) {
+  .projects-list_list-wrapper > .project-card {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .projects-list_list-wrapper .home_project_image-wrapper.sm {
+    order: -1;
+    aspect-ratio: 16 / 10;
+  }
+
+  .projects-list_list-wrapper .home_project_card-content.project-page {
+    overflow-wrap: anywhere;
+    padding: clamp(1rem, 5vw, 1.5rem);
+    gap: 1.5rem;
+  }
+}
+
+@media (max-width: 479px) {
+  .projects-list_list-wrapper .project-data-wrapper {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
