@@ -75,6 +75,12 @@ export async function getSourcePage(page: string): Promise<SourcePage> {
     bannerLink.textContent = 'Start here ';
     bannerLink.append(icon);
   }
+  for (const button of document.querySelectorAll('a.button, a.w-button, .main-cta-btn, button')) {
+    const walker = document.createTreeWalker(button, document.defaultView!.NodeFilter.SHOW_TEXT);
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      if (node.nodeValue) node.nodeValue = node.nodeValue.replace(/\s*->(?=\s*$)/, '');
+    }
+  }
   if (page === 'legal') {
     const policy = document.querySelector('.legal_page-body_component .w-richtext');
     if (policy) policy.innerHTML = privacyPolicy;
