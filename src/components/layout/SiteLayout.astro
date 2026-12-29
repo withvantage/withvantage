@@ -1,6 +1,7 @@
 ---
 import '@/styles/tokens.css';
 import AnalyticsConsent from './AnalyticsConsent.astro';
+import Analytics from '@vercel/analytics/astro';
 import {ClientRouter} from 'astro:transitions';
 
 interface Props {
@@ -22,6 +23,13 @@ const canonicalUrl = canonical ?? (Astro.site ? new URL(Astro.url.pathname, Astr
 <html lang="en">
   <head>
     <ClientRouter />
+    <script is:inline>
+      window.webAnalyticsBeforeSend = (event) => {
+        const url = new URL(event.url, window.location.origin);
+        return {...event, url: url.origin + url.pathname};
+      };
+    </script>
+    <Analytics />
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
