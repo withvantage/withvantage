@@ -1,5 +1,6 @@
 ---
 import '@/styles/tokens.css';
+import AnalyticsConsent from './AnalyticsConsent.astro';
 import {ClientRouter} from 'astro:transitions';
 
 interface Props {
@@ -49,8 +50,10 @@ const canonicalUrl = canonical ?? (Astro.site ? new URL(Astro.url.pathname, Astr
   </head>
   <body class={Astro.url.pathname === '/' ? 'is-homepage' : undefined}>
     <slot />
+    <AnalyticsConsent />
     <script>
       import '@/scripts/site-interactions';
+      import '@/scripts/analytics';
     </script>
   </body>
 </html>

@@ -1,0 +1,43 @@
+<section hidden class="analytics-consent" data-analytics-panel aria-label="Analytics preferences">
+  <p>Allow optional analytics cookies to help us understand how people use this site?</p>
+  <div class="analytics-actions">
+    <button type="button" data-analytics-choice="deny">Decline</button>
+    <button type="button" data-analytics-choice="allow">Allow analytics</button>
+  </div>
+</section>
+
+<style>
+  .analytics-consent {
+    position: fixed;
+    right: 1rem;
+    bottom: 1rem;
+    z-index: 1000;
+    width: min(23rem, calc(100% - 2rem));
+    padding: 1rem;
+    border: 1px solid var(--vantage-border);
+    border-radius: .75rem;
+    background: white;
+    color: var(--vantage-copy);
+    box-shadow: 0 4px 24px #14141420;
+    font-size: .875rem;
+  }
+
+  .analytics-consent p {
+    margin: 0 0 .75rem;
+  }
+
+  .analytics-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+  }
+
+  .analytics-actions button {
+    background: var(--vantage-surface);
+    border: 1px solid var(--vantage-border);
+    border-radius: .4rem;
+    color: var(--vantage-ink);
+    cursor: pointer;
+    padding: .5rem .75rem;
+  }
+</style>

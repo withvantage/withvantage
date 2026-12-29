@@ -16,6 +16,8 @@
 </style>
 
 <script>
+  import {trackAnalytics} from '@/scripts/analytics';
+
   type CalCommand = [command: string, ...args: unknown[]];
   type CalNamespace = {
     (...args: CalCommand): void;
@@ -31,6 +33,7 @@
   const origin = 'https://app.cal.com';
   const namespace = '30min';
   const selector = '#my-cal-inline-30min';
+  let listeningForBookings = false;
 
   function getCal() {
     if (host.Cal) return host.Cal;
@@ -71,6 +74,14 @@
     if (!cal.ns?.[namespace]) cal('init', namespace, {origin});
     cal.config ??= {};
     cal.config.forwardQueryParams = true;
+
+    if (!listeningForBookings) {
+      cal.ns[namespace]('on', {
+        action: 'bookingSuccessfulV2',
+        callback: () => trackAnalytics('booking_completed'),
+      });
+      listeningForBookings = true;
+    }
 
     cal.ns[namespace]('inline', {
       elementOrSelector: selector,
