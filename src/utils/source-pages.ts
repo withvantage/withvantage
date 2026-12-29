@@ -81,6 +81,10 @@ export async function getSourcePage(page: string): Promise<SourcePage> {
       if (node.nodeValue) node.nodeValue = node.nodeValue.replace(/\s*->(?=\s*$)/, '');
     }
   }
+  if (page === 'contact') {
+    document.querySelector('#my-cal-inline-strategycall')?.closest('.embed')
+      ?.replaceWith(document.createComment('contact-booking-slot'));
+  }
   if (page === 'legal') {
     const policy = document.querySelector('.legal_page-body_component .w-richtext');
     if (policy) policy.innerHTML = privacyPolicy;

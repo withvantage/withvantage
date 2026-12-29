@@ -1,5 +1,6 @@
 ---
 import {solutionsVisible} from '@/utils/site-visibility';
+import ContactBooking from '@/components/sections/ContactBooking.astro';
 import SiteLayout from '@/components/layout/SiteLayout.astro';
 import TrustedTeams from '@/components/sections/TrustedTeams.astro';
 import PricingPackages from '@/components/sections/PricingPackages.astro';
@@ -133,7 +134,8 @@ if (sourcePage === 'solutions') {
 }
 ---
 <SiteLayout title={title} description={description} canonical={canonical} robots={robots} ogTitle={title} ogDescription={description} ogImage={socialImage} ogImageAlt={title} twitterTitle={title} twitterDescription={description}>
-  {page.html.split(/(<!--trusted-teams-slot-->|<!--pricing-packages-slot-->)/g).map((part) => {
+  {page.html.split(/(<!--trusted-teams-slot-->|<!--pricing-packages-slot-->|<!--contact-booking-slot-->)/g).map((part) => {
+    if (part === '<!--contact-booking-slot-->' && sourcePage === 'contact') return <ContactBooking />;
     if (part === trustedTeamsMarker && trustedTeams) {
       return <TrustedTeams heading={trustedTeams.trustedHeading} logos={trustedTeams.trustedLogos} />;
     }

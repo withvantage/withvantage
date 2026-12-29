@@ -1,0 +1,86 @@
+<div id="my-cal-inline-30min" class="contact-booking" aria-label="Book an intro call"></div>
+<p class="text-size-small contact-booking-link">
+  <a href="https://cal.com/saros/30min" class="text-style-link">Open the booking calendar on Cal.com</a>
+</p>
+
+<style>
+  .contact-booking {
+    width: 100%;
+    min-width: 0;
+    overflow: auto;
+  }
+
+  .contact-booking-link {
+    margin-top: 1rem;
+  }
+</style>
+
+<script>
+  type CalCommand = [command: string, ...args: unknown[]];
+  type CalNamespace = {
+    (...args: CalCommand): void;
+    q: CalCommand[];
+  };
+  type CalEmbed = CalNamespace & {
+    loaded?: boolean;
+    ns: Record<string, CalNamespace>;
+    config?: {forwardQueryParams?: boolean};
+  };
+
+  const host = window as Window & {Cal?: CalEmbed};
+  const origin = 'https://app.cal.com';
+  const namespace = '30min';
+  const selector = '#my-cal-inline-30min';
+
+  function getCal() {
+    if (host.Cal) return host.Cal;
+    const cal = ((...args: CalCommand) => {
+      if (!cal.loaded) {
+        const script = document.createElement('script');
+        script.src = origin + '/embed/embed.js';
+        script.async = true;
+        document.head.append(script);
+        cal.loaded = true;
+      }
+
+      if (args[0] === 'init' && typeof args[1] === 'string') {
+        const name = args[1];
+        if (!cal.ns[name]) {
+          const api = ((...command: CalCommand) => api.q.push(command)) as CalNamespace;
+          api.q = [];
+          cal.ns[name] = api;
+          api.q.push(args);
+          cal.q.push(['initNamespace', name]);
+        }
+        return;
+      }
+
+      cal.q.push(args);
+    }) as CalEmbed;
+    cal.q = [];
+    cal.ns = {};
+    host.Cal = cal;
+    return cal;
+  }
+
+  function mountBooking() {
+    const container = document.querySelector<HTMLElement>(selector);
+    if (!container || container.dataset.calMounted) return;
+
+    const cal = getCal();
+    if (!cal.ns?.[namespace]) cal('init', namespace, {origin});
+    cal.config ??= {};
+    cal.config.forwardQueryParams = true;
+
+    cal.ns[namespace]('inline', {
+      elementOrSelector: selector,
+      config: {layout: 'month_view', useSlotsViewOnSmallScreen: 'true'},
+      calLink: 'saros/30min',
+    });
+    cal.ns[namespace]('ui', {hideEventTypeDetails: false, layout: 'month_view'});
+    container.dataset.calMounted = 'true';
+  }
+
+  mountBooking();
+  document.addEventListener('astro:page-load', mountBooking);
+</script>
