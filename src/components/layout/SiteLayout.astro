@@ -20,9 +20,9 @@ const {title = 'Vantage Studio', description = '', canonical, robots, ogImage, o
 const canonicalUrl = canonical ?? (Astro.site ? new URL(Astro.url.pathname, Astro.site).toString() : undefined);
 ---
 <!doctype html>
-<html lang="en">
+<html lang="en" transition:animate="none">
   <head>
-    <ClientRouter />
+    <ClientRouter fallback="swap" />
     <script is:inline>
       window.webAnalyticsBeforeSend = (event) => {
         const url = new URL(event.url, window.location.origin);

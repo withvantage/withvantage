@@ -55,6 +55,9 @@ export async function getSourcePage(page: string): Promise<SourcePage> {
 
   const document = new JSDOM(`<body>${html}</body>`).window.document;
   document.querySelector('.navigation-bar')?.setAttribute('data-astro-transition-persist', 'site-navigation');
+  const bannerCloseIcon = document.querySelector('.banner10_close-button svg');
+  bannerCloseIcon?.setAttribute('width', '24');
+  bannerCloseIcon?.setAttribute('height', '24');
   const bannerLink = document.querySelector<HTMLElement>('.banner10_component .text-link');
   if (bannerLink?.textContent?.trim() === 'Start here ->') {
     const svgNamespace = 'http://www.w3.org/2000/svg';
@@ -62,6 +65,8 @@ export async function getSourcePage(page: string): Promise<SourcePage> {
     icon.setAttribute('xmlns', svgNamespace);
     icon.setAttribute('fill', 'none');
     icon.setAttribute('viewBox', '0 0 24 24');
+    icon.setAttribute('width', '24');
+    icon.setAttribute('height', '24');
     icon.setAttribute('stroke-width', '1.5');
     icon.setAttribute('stroke', 'currentColor');
     icon.setAttribute('class', 'size-6 banner-arrow-icon');
