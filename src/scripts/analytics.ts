@@ -1,4 +1,4 @@
-const measurementId = 'G-S5M1CS57H1';
+const measurementId = 'G-4MJZCTRSPK';
 const preferenceKey = 'vantage-analytics-preference';
 const disableKey = `ga-disable-${measurementId}`;
 type Preference = 'allow' | 'deny';
